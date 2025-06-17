@@ -1,0 +1,7 @@
+#!/bin/dash
+
+PROFILE=axysorigins
+REGION="$(aws configure get region --profile $PROFILE)"
+ACCOUNT_ID="$(aws sts get-caller-identity --profile $PROFILE --query 'Account' --output text)"
+
+aws ecr get-login-password --region $REGION --profile $PROFILE | docker login -u AWS --password-stdin "https://$ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com"

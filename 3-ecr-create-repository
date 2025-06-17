@@ -1,0 +1,44 @@
+#!/bin/dash
+
+PROFILE=axysorigins
+REGION=$(aws configure get region --profile $PROFILE)
+ACCOUNT_ID=$(aws sts get-caller-identity --profile $PROFILE --query 'Account' --output text)
+
+ECR_URL="$ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com/tts-lambda:latest"
+echo "ECR URL: $ECR_URL" >&2
+
+CREATE_REPOSITORY_ERROR=$(aws ecr create-repository --repository-name tts-lambda --region $REGION --profile $PROFILE 2>&1)
+if [ $? -eq 0 ]; then
+	echo "Successfully created repository \`tts-lambda\`." >&2
+else
+	if echo $CREATE_REPOSITORY_ERROR | grep -q RepositoryAlreadyExistsException; then
+		echo "Repository \`tts-lambda\` already exists." >&2
+	else
+		echo $CREATE_REPOSITORY_ERROR >&2
+		exit 1
+	fi
+fi
+
+docker buildx build -t tts-lambda ./container
+if [ $? -eq 0 ]; then
+	echo "Successfully built container." >&2
+else
+    echo "Failed to build container." >&2
+	exit 1
+fi
+
+docker tag tts-lambda:latest $ECR_URL
+if [ $? -eq 0 ]; then
+	echo "Successfully tagged container." >&2
+else
+    echo "Failed to tag container." >&2
+	exit 1
+fi
+
+docker push $ECR_URL
+if [ $? -eq 0 ]; then
+	echo "Successfully pushed container." >&2
+else
+    echo "Failed to push container." >&2
+	exit 1
+fi

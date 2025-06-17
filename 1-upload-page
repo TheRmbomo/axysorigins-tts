@@ -1,0 +1,15 @@
+#!/bin/dash
+
+if [ -z "$1" ]; then
+	echo "Error: No arguments provided. Usage: $0 <file_name>" >&2
+	exit 1
+fi
+
+name="$(basename $1)"
+aws s3 cp "$1" "s3://axysorigins.static/$name" --profile axysorigins --content-type "text/html"
+
+if [ $? -eq 0 ]; then
+    echo "Uploaded file to s3://axysorigins.static/$name" >&2
+else
+    echo "Failed to upload." >&2
+fi

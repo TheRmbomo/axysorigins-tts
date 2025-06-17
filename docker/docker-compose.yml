@@ -1,0 +1,21 @@
+services:
+  web:
+    build: .
+    image: tts-app:latest
+    user: "tts_app:tts_app"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - redis
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_BACKEND_URL=redis://redis:6379/0
+    command: flask run --host=0.0.0.0 --port 3000
+
+  worker:
+    image: tts-app:latest
+    user: "worker:worker"
+    command: celery -A tts worker --loglevel=info
+
+  redis:
+    image: redis

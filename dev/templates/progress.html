@@ -1,0 +1,23 @@
+<div
+	id="download-container"
+	hx-get="/req/{{task}}"
+	hx-trigger="load delay:600ms"
+	hx-target="#download-container"
+	hx-swap="outerHTML"
+	hx-indicator="#modal-box"
+>
+	<h3 role="status" class="mb-2">Processing…</h3>
+
+	{% if progress is not none %}
+	<div class="w-full bg-gray-200 rounded-full h-4 mb-2">
+		<div
+			class="h-full bg-blue-600 rounded-full transition-all duration-500"
+			style="width: {{progress}}%;" aria-valuenow="{{progress}}" aria-valuemin="0" aria-valuemax="100"
+			aria-label="Download progress"
+		></div>
+	</div>
+	<span class="text-sm">{{progress}}%</span>
+	{% else %}
+	<p class="text-sm">This may take some time. Your download will begin once complete.</p>
+	{% endif %}
+</div>

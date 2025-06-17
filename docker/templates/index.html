@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1"/>
+		<meta name="color-scheme" content="dark light"/>
+		<title>Text-to-Speech Generator</title>
+
+		<script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.js"></script>
+		<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+	</head>
+
+	<body class="bg-gradient-to-br from-gray-100 to-gray-300 dark:from-gray-900 dark:to-gray-800 text-gray-900 dark:text-white min-h-screen flex items-center justify-center p-6">
+
+		<div class="w-full max-w-2xl bg-white dark:bg-gray-900 shadow-xl rounded-2xl p-8 space-y-6 transition-colors duration-300">
+
+			<h1 class="text-3xl font-bold text-center text-gray-800 dark:text-white">Text-to-Speech File Generator {{hello}}</h1>
+
+			<form
+				hx-post="/"
+				hx-encoding="multipart/form-data"
+				hx-target="#modal-content"
+				hx-swap="innerHTML"
+				class="space-y-4"
+			>
+				<!-- File name -->
+				<div class="flex flex-col items-center">
+					<label for="filename" class="mb-1 text-sm font-medium self-start">Name</label>
+					<input
+						type="text"
+						id="filename"
+						name="filename"
+						required
+						class="w-full rounded-xl border border-gray-300 dark:border-gray-700 px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200"
+					/>
+				</div>
+
+				<!-- Long-form text -->
+				<div class="flex flex-col items-center">
+					<label for="text" class="mb-1 text-sm font-medium self-start">Text</label>
+					<textarea
+						id="text"
+						name="text"
+						rows="6"
+						required
+						class="w-full rounded-xl border border-gray-300 dark:border-gray-700 px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200"
+					>This is an example sentence.</textarea>
+				</div>
+
+				<!-- Image upload -->
+				<div class="flex flex-col items-center">
+					<label for="image" class="mb-1 text-sm font-medium self-start">Thumbnail (Optional)</label>
+					<input
+						type="file"
+						id="image"
+						name="image"
+						accept="image/*"
+						class="w-full file:rounded-xl file:border-0 file:bg-blue-600 file:text-white file:px-4 file:py-2 file:cursor-pointer hover:file:bg-blue-700 transition-all duration-200 text-sm text-gray-700 dark:text-gray-300"
+					/>
+				</div>
+
+				<!-- Submit button -->
+				<div class="flex justify-center pt-4">
+					<button
+						type="submit"
+						class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2 rounded-xl shadow transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer"
+					>
+						Generate
+					</button>
+				</div>
+			</form>
+
+			<!-- Response container -->
+			<div id="response" class="pt-4 text-center"></div>
+
+		</div>
+
+		<!-- Modal backdrop -->
+		<div
+			id="modal-backdrop"
+			class="flex fixed inset-0 bg-black/50 hidden items-center justify-center z-50"
+		>
+			<div
+				id="modal-box"
+				class="flex items-center
+				gap-2 bg-white text-black
+				dark:bg-gray-800 dark:text-white
+				rounded-lg shadow-xl w-full max-w-md p-6 relative"
+			>
+				<div id="modal-content" class="flex-1"></div>
+
+				<svg
+					id="spinner"
+					class="w-5 h-5 text-gray-500 animate-spin ml-2 inline"
+					xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+				>
+					<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+					<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+				</svg>
+			</div>
+		</div>
+
+		<script>
+		function openModal() {
+			document.getElementById('modal-backdrop').classList.remove('hidden');
+		}
+
+		function closeModal() {
+			document.getElementById('modal-backdrop').classList.add('hidden');
+		}
+
+		// Open modal on HTMX afterOnLoad if it's a modal response
+		document.body.addEventListener('htmx:afterOnLoad', (evt) => {
+			if (evt.detail.target.id === 'modal-content') {
+				openModal();
+			}
+		});
+
+		document.body.addEventListener('closeModal', (evt) => {
+			closeModal();
+		});
+		</script>
+	</body>
+</html>
